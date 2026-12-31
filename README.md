@@ -1,98 +1,98 @@
 # Ya.Music RPC
 
-Приложение для строки меню macOS, которое передаёт текущий трек из десктопной Яндекс Музыки в Discord Rich Presence и показывает мини-плеер.
+A macOS menu bar app that sends the current track from the Yandex Music desktop app to Discord Rich Presence and shows a mini player.
 
 ![](docs/screenshot-1.png)
 
 ![](docs/screenshot-2.png)
 
-Возможности:
+Features:
 
-- статус «Слушает» в Discord с обложкой и прогрессом трека;
-- название трека в строке меню;
-- карточка с управлением: пауза, переключение треков, лайк, перемотка;
-- автозапуск при входе в систему.
+- "Listening" status in Discord with the cover and track progress;
+- track title in the menu bar;
+- a card with controls: pause, skip tracks, like, seek;
+- launch at login.
 
-## Требования
+## Requirements
 
-- macOS 13 или новее, Apple Silicon.
-- Десктопное приложение Яндекс Музыки (проверено на версии 5.112.0).
-- Discord Application ID для отображения статуса.
+- macOS 13 or later, Apple Silicon.
+- The Yandex Music desktop app (tested with version 5.112.0).
+- A Discord Application ID to show the status.
 
-## Установка
+## Install
 
-1. Скачайте dmg из [релизов](https://github.com/relocpe/Ya.Music-RPC/releases/latest).
-2. Перетащите `Ya.Music RPC.app` в папку «Программы».
-3. Приложение подписано ad-hoc. При первом запуске откройте его через ПКМ → «Открыть» или снимите карантин:
+1. Download the dmg from [releases](https://github.com/relocpe/Ya.Music-RPC/releases/latest).
+2. Drag `Ya.Music RPC.app` to the Applications folder.
+3. The app is ad-hoc signed. On first launch, right-click it and choose "Open", or remove the quarantine:
 
    ```bash
    xattr -dr com.apple.quarantine "/Applications/Ya.Music RPC.app"
    ```
 
-Значок в Dock не отображается, приложение работает только в строке меню.
+The app has no Dock icon and runs only in the menu bar.
 
-## Настройка
+## Setup
 
-Конфигурация хранится в `~/.config/ya-music-rpc/config.json` и частично доступна в окне настроек.
+The configuration is stored in `~/.config/ya-music-rpc/config.json` and is partly available in the settings window.
 
 ### Discord Application ID
 
-Без него статус в Discord не отображается, строка меню продолжает работать.
+Without it the Discord status is not shown. The menu bar keeps working.
 
-1. Создайте приложение на <https://discord.com/developers/applications>. Его название будет видно в статусе, например «Яндекс Музыка».
-2. Скопируйте Application ID на вкладке General Information.
-3. Укажите его в `discordClientId` или в переменной окружения `YA_MUSIC_RPC_CLIENT_ID`. Переменная окружения имеет приоритет.
-4. Нажмите «Переподключить» в настройках приложения.
+1. Create an application at <https://discord.com/developers/applications>. Its name is shown in the status, for example "Yandex Music".
+2. Copy the Application ID on the General Information tab.
+3. Set it in `discordClientId` or in the `YA_MUSIC_RPC_CLIENT_ID` environment variable. The environment variable takes priority.
+4. Click «Переподключить» in the app settings.
 
-### Параметры
+### Options
 
-| Ключ | По умолчанию | Описание |
+| Key | Default | Description |
 | --- | --- | --- |
 | `discordClientId` | `""` | Discord Application ID |
-| `useListeningActivityType` | `true` | Тип активности «Слушает» вместо «Играет» |
-| `inspectorPort` | `9229` | Порт инспектора Яндекс Музыки |
-| `pollIntervalSeconds` | `1.0` | Интервал опроса, секунды |
-| `showTextInMenuBar` | `true` | Показывать название трека в строке меню |
-| `showCoverInMenuBar` | `true` | Показывать обложку в строке меню |
-| `menuBarMaxChars` | `34` | Максимальная длина текста в строке меню |
-| `menuBarMaxWidth` | `130` | Максимальная ширина текста, pt |
-| `discordCoverSize` | `400` | Размер обложки для Discord, px |
-| `menuCoverSize` | `600` | Размер обложки в карточке, px |
-| `showSearchButton` | `false` | Кнопка поиска трека на music.yandex.ru в статусе |
+| `useListeningActivityType` | `true` | "Listening" activity type instead of "Playing" |
+| `inspectorPort` | `9229` | Yandex Music inspector port |
+| `pollIntervalSeconds` | `1.0` | Poll interval, seconds |
+| `showTextInMenuBar` | `true` | Show the track title in the menu bar |
+| `showCoverInMenuBar` | `true` | Show the cover in the menu bar |
+| `menuBarMaxChars` | `34` | Maximum text length in the menu bar |
+| `menuBarMaxWidth` | `130` | Maximum text width, pt |
+| `discordCoverSize` | `400` | Cover size for Discord, px |
+| `menuCoverSize` | `600` | Cover size in the card, px |
+| `showSearchButton` | `false` | Button in the status that searches for the track on music.yandex.ru |
 
-## Как это работает
+## How it works
 
-Приложение отправляет процессу Яндекс Музыки сигнал `SIGUSR1`, после чего Electron открывает инспектор на `127.0.0.1:9229`. Через Chrome DevTools Protocol приложение читает текущий трек и позицию воспроизведения. Статус передаётся в Discord через локальный сокет `discord-ipc-0`.
+The app sends the `SIGUSR1` signal to the Yandex Music process, and Electron opens the inspector on `127.0.0.1:9229`. Over the Chrome DevTools Protocol the app reads the current track and playback position. The status is sent to Discord over the local `discord-ipc-0` socket.
 
-## Сборка
+## Build
 
 ```bash
 git clone https://github.com/relocpe/Ya.Music-RPC.git
 cd Ya.Music-RPC
 ./build.sh            # build/Ya.Music RPC.app
-./package.sh          # сборка и dmg
+./package.sh          # build and dmg
 ```
 
-Требуется только `swiftc` из Command Line Tools, Xcode не нужен.
+Only `swiftc` from the Command Line Tools is required. Xcode is not needed.
 
-## Решение проблем
+## Troubleshooting
 
-Запустите диагностику:
+Run the diagnostics:
 
 ```bash
 "/Applications/Ya.Music RPC.app/Contents/MacOS/YaMusicRPC" --diagnose
 ```
 
-Для подробного вывода используйте `--verbose`. Лог сохраняется в `~/.config/ya-music-rpc/log.txt`.
+Use `--verbose` for detailed output. The log is saved to `~/.config/ya-music-rpc/log.txt`.
 
-- **«Приложение не запущено».** Откройте Яндекс Музыку.
-- **Порт 9229 занят.** Его использует другой процесс Node.js с `--inspect`. Закройте его. `SIGUSR1` всегда открывает инспектор на 9229, поэтому `inspectorPort` помогает, только если Яндекс Музыка сама запущена с `--inspect=<порт>`.
-- **Статус не отображается в Discord.** Проверьте, что в Discord включено «Отображать текущую активность как статус» и задан `discordClientId`.
-- **Тип статуса не тот.** Он задаётся `useListeningActivityType`: `true` — «Слушает», `false` — «Играет».
-- **Перестало работать после обновления Яндекс Музыки.** Возможно, в новой версии отключён инспектор.
+- **App is not running.** Open Yandex Music.
+- **Port 9229 is busy.** Another Node.js process with `--inspect` is using it. Close that process. `SIGUSR1` always opens the inspector on 9229, so `inspectorPort` helps only if Yandex Music itself was started with `--inspect=<port>`.
+- **The status does not show in Discord.** Check that "Display current activity as a status message" is enabled in Discord and that `discordClientId` is set.
+- **Wrong status type.** It is set by `useListeningActivityType`: `true` for "Listening", `false` for "Playing".
+- **Stopped working after a Yandex Music update.** The new version may have the inspector disabled.
 
-## Лицензия
+## License
 
-MIT, см. [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
 
-Проект неофициальный и не связан с Яндексом или Discord.
+This is an unofficial project and is not affiliated with Yandex or Discord.

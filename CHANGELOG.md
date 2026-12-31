@@ -1,9 +1,9 @@
 # Changelog
 
-## Не выпущено
+## Unreleased
 
-- `--diagnose` и лог больше не выводят Discord Application ID целиком.
+- `--diagnose` and the log no longer print the full Discord Application ID.
 
 ## 1.0.0
 
-- Первый публичный релиз.
+- First public release.
